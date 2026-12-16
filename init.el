@@ -659,16 +659,19 @@ With two prefix args, read the directory to search."
 (require 'magit)
 (require 'magit-extras)
 
-(defun init-magit-project-status ()
+(defun init-magit-dwim (&optional arg)
   "Switch to the status buffer of the project in another window.
-Show a new one by `magit-status-setup-buffer' if none."
-  (interactive)
-  (let ((default-directory (project-root (project-current t))))
-    (if-let* ((buffer (magit-get-mode-buffer 'magit-status-mode)))
-        (switch-to-buffer-other-window buffer)
-      (magit-status-setup-buffer))))
+Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
+`magit-project-dispatch' instead."
+  (interactive "P")
+  (if arg
+      (magit-project-dispatch)
+    (let ((default-directory (project-root (project-current t))))
+      (if-let* ((buffer (magit-get-mode-buffer 'magit-status-mode)))
+          (switch-to-buffer-other-window buffer)
+        (magit-status-setup-buffer)))))
 
-(keymap-set project-prefix-map "m" #'init-magit-project-status)
+(keymap-set project-prefix-map "m" #'init-magit-dwim)
 
 (keymap-set magit-mode-map "<remap> <quit-window>" #'magit-mode-bury-buffer)
 
@@ -1271,7 +1274,8 @@ EVENT see `input-method-function'."
  "n" narrow-map
  "a" abbrev-map
  "T" #'timestamp-at-point
- "m" #'init-magit-project-status
+ "m" #'init-magit-dwim
+ "M" #'magit-file-dispatch
  "e" #'eshell-dwim
  "S" #'rg-dwim
  "O" #'search-x-occur-at-point
