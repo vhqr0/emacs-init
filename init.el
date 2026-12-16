@@ -659,7 +659,16 @@ With two prefix args, read the directory to search."
 (require 'magit)
 (require 'magit-extras)
 
-(keymap-set project-prefix-map "m" #'magit-project-status)
+(defun init-magit-project-status ()
+  "Switch to the status buffer of the project in another window.
+Show a new one by `magit-status-setup-buffer' if none."
+  (interactive)
+  (let ((default-directory (project-root (project-current t))))
+    (if-let* ((buffer (magit-get-mode-buffer 'magit-status-mode)))
+        (switch-to-buffer-other-window buffer)
+      (magit-status-setup-buffer))))
+
+(keymap-set project-prefix-map "m" #'init-magit-project-status)
 
 (keymap-set magit-mode-map "<remap> <quit-window>" #'magit-mode-bury-buffer)
 
@@ -1190,32 +1199,6 @@ EVENT see `input-method-function'."
   (interactive)
   (init-magic-prefix "C-c"))
 
-(defun init-magic-meta (&optional control-meta)
-  "Magic meta."
-  (interactive)
-  (let* ((prefix (if control-meta "C-M-" "M-"))
-         (key (read-key prefix))
-         (prefix (concat prefix (if (symbolp key)
-                                    (concat "<" (symbol-name key) ">")
-                                  (if (eq key ?\s) "SPC" (char-to-string key)))))
-         (binding (key-binding (kbd prefix))))
-    (cond ((and binding (commandp binding))
-           (setq this-command binding
-                 real-this-command binding
-                 last-command-event key)
-           (if (commandp binding t)
-               (call-interactively binding)
-             (execute-kbd-macro binding)))
-          ((and binding (keymapp binding))
-           (init-magic-prefix prefix))
-          (t
-           (user-error "No magic key binding found on %s" prefix)))))
-
-(defun init-magic-control-meta ()
-  "Magic control meta."
-  (interactive)
-  (init-magic-meta t))
-
 (defun init-magic-C-u ()
   "Magic control U."
   (interactive)
@@ -1251,8 +1234,6 @@ EVENT see `input-method-function'."
  "SPC" #'iselect-files
  "\\" #'init-magic-shift
  "TAB" #'init-magic-shift
- "m" #'init-magic-meta
- "M" #'init-magic-control-meta
  "x" #'init-magic-C-x
  "c" #'init-magic-C-c
  "u" #'init-magic-C-u
@@ -1290,6 +1271,7 @@ EVENT see `input-method-function'."
  "n" narrow-map
  "a" abbrev-map
  "T" #'timestamp-at-point
+ "m" #'init-magit-project-status
  "e" #'eshell-dwim
  "S" #'rg-dwim
  "O" #'search-x-occur-at-point
