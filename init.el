@@ -656,6 +656,10 @@ With two prefix args, read the directory to search."
 
 ;;;; magit
 
+(require 'magit-section)
+
+(keymap-set magit-section-mode-map "M-u" #'magit-section-up)
+
 (require 'magit)
 (require 'magit-extras)
 
