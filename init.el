@@ -44,6 +44,7 @@
     magit
     clojure-mode
     cider
+    edit-indirect
     pyim
     pyim-basedict
     posframe
@@ -980,6 +981,47 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 ;;; markdown
 
 (require 'markdown-ts-mode)
+
+;;;; edit indirect
+
+(require 'edit-indirect)
+
+(defun init-markdown-ts-code-block-indentation (pos)
+  "Return the indentation of the fence before the code block at POS."
+  (save-excursion
+    (goto-char pos)
+    (forward-line -1)
+    (current-indentation)))
+
+(defun init-markdown-ts-edit-code-block ()
+  "Edit the code block at point by `edit-indirect-region'."
+  (interactive)
+  (let* ((ov (or (seq-find (lambda (ov) (overlay-get ov 'markdown-ts-code-block))
+                           (overlays-at (point)))
+                 (user-error "Not in a code block")))
+         (mode (markdown-ts-code-block-mode-at))
+         (beg (overlay-start ov))
+         (indentation (init-markdown-ts-code-block-indentation beg))
+         (line (count-lines beg (line-beginning-position)))
+         (column (max 0 (- (current-column) indentation)))
+         (edit-indirect-guess-mode-function (lambda (&rest _) (funcall mode))))
+    (with-current-buffer (edit-indirect-region beg (overlay-end ov) t)
+      (indent-rigidly (point-min) (point-max) (- indentation))
+      (goto-char (point-min))
+      (forward-line line)
+      (move-to-column column))))
+
+(defun init-markdown-ts-edit-indirect-after-commit (beg end)
+  "Restore the newline and indentation of the code block from BEG to END."
+  (when (derived-mode-p 'markdown-ts-mode)
+    (goto-char end)
+    (unless (eq (char-before) ?\n)
+      (insert "\n"))
+    (indent-rigidly beg (point) (init-markdown-ts-code-block-indentation beg))))
+
+(add-hook 'edit-indirect-after-commit-functions #'init-markdown-ts-edit-indirect-after-commit)
+
+(keymap-set markdown-ts-mode-map "C-c '" #'init-markdown-ts-edit-code-block)
 
 ;;;; org
 
