@@ -44,8 +44,6 @@
     magit
     clojure-mode
     cider
-    markdown-mode
-    edit-indirect
     pyim
     pyim-basedict
     posframe
@@ -812,6 +810,12 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 
 (keymap-set eglot-mode-map "<remap> <init-describe-symbol-dwim>" #'init-eldoc-other-window)
 
+;;;; treesit
+
+(require 'treesit)
+
+(setopt treesit-enabled-modes t)
+
 ;;; elisp
 
 ;;;; lisp
@@ -971,20 +975,17 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 
 (keymap-set python-base-mode-map "C-c C-k" #'python-shell-send-buffer)
 
-(add-to-list 'vim-eval-function-alist '(python-mode . python-shell-send-region))
+(add-to-list 'vim-eval-function-alist '(python-base-mode . python-shell-send-region))
 
 ;;; markdown
 
-(require 'markdown-mode)
-
-(setq markdown-special-ctrl-a/e t)
-(setq markdown-fontify-code-blocks-natively t)
+(require 'markdown-ts-mode)
 
 ;;;; org
 
 (require 'markdown-org)
 
-(setq markdown-org-markdown-major-mode #'markdown-mode)
+(setq markdown-org-markdown-major-mode #'markdown-ts-mode)
 
 (defun init-capture-time ()
   "Return the current time for capture templates."
@@ -1017,7 +1018,7 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
         (?i "Todo With Initial Content" ,markdown-org-capture-default-file
             "# TODO $0\n`(init-capture-time)`\n`(init-capture-initial)`\n")))
 
-(keymap-set markdown-mode-map "C-c C-t" #'markdown-org-toggle-todo)
+(keymap-set markdown-ts-mode-map "C-c C-t" #'markdown-org-toggle-todo)
 
 ;;;; note
 
@@ -1029,7 +1030,7 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
                   markdown-note-directory))
 
 (setq markdown-note-directory (expand-file-name "denote" priv-directory))
-(setq markdown-note-markdown-major-mode #'markdown-mode)
+(setq markdown-note-markdown-major-mode #'markdown-ts-mode)
 (setq markdown-note-backlinks-function #'init-markdown-note-backlinks)
 
 (defalias 'denote #'markdown-note-new)
@@ -1037,12 +1038,11 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 (defalias 'denote-link #'markdown-note-link)
 (defalias 'denote-backlinks #'markdown-note-backlinks)
 
-(defun init-markdown-note-follow-link (url)
-  "Visit the note of URL, if a link to a note."
-  (when-let* ((file (markdown-note-resolve-link url)))
-    (find-file file)))
+(defun init-browse-url-markdown-note (url &rest _)
+  "Visit the note of URL."
+  (find-file (markdown-note-resolve-link url)))
 
-(add-hook 'markdown-follow-link-functions #'init-markdown-note-follow-link)
+(add-to-list 'browse-url-handlers '("\\`denote:" . init-browse-url-markdown-note))
 
 (defun init-iselect-note ()
   "Open a note selected, or create a note titled by the input."
