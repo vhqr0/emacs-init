@@ -42,7 +42,6 @@
     git-modes
     with-editor
     magit
-    macrostep
     clojure-mode
     cider
     markdown-mode
@@ -859,11 +858,6 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 (dolist (map (list emacs-lisp-mode-map lisp-interaction-mode-map))
   (keymap-set map "C-c C-z" #'init-ielm-other-window))
 
-(require 'macrostep)
-
-(dolist (map (list emacs-lisp-mode-map lisp-interaction-mode-map inferior-emacs-lisp-mode-map))
-  (keymap-set map "C-c e" #'macrostep-expand))
-
 ;;;; help
 
 (setq help-window-select t)
@@ -965,16 +959,6 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
   (add-hook 'xref-backend-functions #'cider--xref-backend nil t))
 
 (add-hook 'cider-repl-mode-hook #'init-cider-repl-set-xref)
-
-;;;;; macrostep
-
-(require 'macrostep-cider)
-
-(dolist (hook '(cider-mode-hook cider-repl-mode-hook))
-  (add-hook hook #'macrostep-cider-setup))
-
-(dolist (map (list cider-mode-map cider-repl-mode-map))
-  (keymap-set map "C-c e" #'macrostep-expand))
 
 ;;; python
 
