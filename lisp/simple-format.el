@@ -32,16 +32,17 @@
 ;;   `-json-command': prettier --parser=PARSER, for `js-base-mode',
 ;;   `typescript-ts-base-mode', `css-base-mode', `scss-mode',
 ;;   `html-mode', and `js-json-mode' and `json-mode'.
-;; - `simple-format-yapf-command': yapf, for `python-base-mode'.
+;; - `simple-format-ruff-command': ruff format -, for `python-base-mode'.
 ;; - `simple-format-cljfmt-command': cljfmt fix -, for `clojure-mode'.
 ;;
-;; prettier also gets --stdin-filepath FILE with a buffer file.
+;; prettier also gets --stdin-filepath FILE, and ruff --stdin-filename
+;; FILE, with a buffer file.
 ;; clang-format infers the language and finds .clang-format by the
 ;; assumed file name, so only the extension of the buffer file name is
 ;; replaced, or stdin.EXT is assumed without one.
 ;;
 ;; The programs are `simple-format-clang-format-program',
-;; `simple-format-prettier-program', `simple-format-yapf-program' and
+;; `simple-format-prettier-program', `simple-format-ruff-program' and
 ;; `simple-format-cljfmt-program'.
 
 ;;; Code:
@@ -58,7 +59,7 @@
     (html-mode . simple-format-prettier-html-command)
     (js-json-mode . simple-format-prettier-json-command)
     (json-mode . simple-format-prettier-json-command)
-    (python-base-mode . simple-format-yapf-command)
+    (python-base-mode . simple-format-ruff-command)
     (clojure-mode . simple-format-cljfmt-command))
   "Alist of (MAJOR . FUNCTION) used by `simple-format-buffer'.
 FUNCTION returns the formatter command, a list of the program and its
@@ -195,15 +196,18 @@ if prettier is not found."
   "Return the prettier command for JSON."
   (simple-format-prettier-command "json"))
 
-;;; yapf
+;;; ruff
 
-(defvar simple-format-yapf-program "yapf"
-  "Program of yapf.")
+(defvar simple-format-ruff-program "ruff"
+  "Program of ruff.")
 
-(defun simple-format-yapf-command ()
-  "Return the yapf command, or nil if yapf is not found."
-  (when (executable-find simple-format-yapf-program)
-    (list simple-format-yapf-program)))
+(defun simple-format-ruff-command ()
+  "Return the ruff format command, or nil if ruff is not found."
+  (when (executable-find simple-format-ruff-program)
+    (append (list simple-format-ruff-program "format")
+            (when buffer-file-name
+              (list "--stdin-filename" buffer-file-name))
+            (list "-"))))
 
 ;;; cljfmt
 
