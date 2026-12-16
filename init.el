@@ -966,6 +966,8 @@ With two prefix args, read the directory to search."
 
 (setq python-shell-interpreter "python")
 (setq python-shell-interpreter-args "-m IPython --simple-prompt")
+(setq python-check-command "ruff check")
+(setq python-flymake-command '("ruff" "check" "--output-format" "concise" "--quiet" "--stdin-filename" "stdin" "-"))
 
 (keymap-set python-base-mode-map "C-c C-k" #'python-shell-send-buffer)
 
