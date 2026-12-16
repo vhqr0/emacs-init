@@ -982,7 +982,7 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 
 (require 'markdown-ts-mode)
 
-;;;; edit indirect
+;;;; edit
 
 (require 'mdts-edit)
 
