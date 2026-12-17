@@ -22,16 +22,25 @@
 ;; - REPORT-FUNCTION is called with the source buffer in the checker
 ;;   output buffer, and returns a list of Flymake diagnostics.
 ;;
-;; Without a checker, it reports no diagnostics.  The checkers:
+;; Without a checker, it reports no diagnostics.
 ;;
+;; `simple-check-buffer' runs the checker command once by
+;; `compilation-start', so the errors of its output are visited by
+;; `next-error', as matched by `compilation-error-regexp-alist'.
+;;
+;; The checkers:
+;;
+;; - ruff, by `simple-check-ruff-program', for `python-base-mode'.
 ;; - clj-kondo, by `simple-check-clj-kondo-program', for `clojure-mode'.
 
 ;;; Code:
 
 (require 'flymake)
+(require 'compile)
 
 (defvar simple-check-function-alist
-  '((clojure-mode simple-check-clj-kondo-make-command simple-check-clj-kondo-make-report))
+  '((python-base-mode simple-check-ruff-make-command simple-check-ruff-make-report)
+    (clojure-mode simple-check-clj-kondo-make-command simple-check-clj-kondo-make-report))
   "Alist of (MAJOR COMMAND-FUNCTION REPORT-FUNCTION) of checkers.
 Used by `simple-check-backend'.  COMMAND-FUNCTION returns the checker
 command, or nil to skip checking.
@@ -100,6 +109,54 @@ The checker is found in `simple-check-function-alist'.  REPORT-FN see
 (defun simple-check-setup ()
   "Add `simple-check-backend' to `flymake-diagnostic-functions' locally."
   (add-hook 'flymake-diagnostic-functions #'simple-check-backend nil t))
+
+;;;###autoload
+(defun simple-check-buffer ()
+  "Check the buffer, showing the checker output by `compilation-start'.
+The checker is found in `simple-check-function-alist'."
+  (interactive)
+  (let* ((command-function (car (simple-check-functions)))
+         (command (or (and command-function (funcall command-function))
+                      (user-error "No checker for %s" major-mode)))
+         (buffer (let ((process-connection-type nil))
+                   (compilation-start (mapconcat #'shell-quote-argument command " ")
+                                      nil (lambda (_mode) "*simple-check*"))))
+         (proc (get-buffer-process buffer)))
+    (save-restriction
+      (widen)
+      (process-send-region proc (point-min) (point-max)))
+    (process-send-eof proc)))
+
+;;; ruff
+
+(defvar simple-check-ruff-program "ruff"
+  "Program of ruff.")
+
+(defun simple-check-ruff-make-command ()
+  "Make ruff command."
+  (when (executable-find simple-check-ruff-program)
+    `(,simple-check-ruff-program
+      "check" "--output-format" "concise" "--quiet"
+      ,@(when-let* ((buffer-file-name (buffer-file-name)))
+          `("--stdin-filename" ,buffer-file-name))
+      "-")))
+
+(defconst simple-check-ruff-diag-regexp
+  "^.+:\\([[:digit:]]+\\):\\([[:digit:]]+\\): \\(.+\\)$"
+  "Regexp matching a ruff diagnostic.")
+
+(defun simple-check-ruff-make-report (buffer)
+  "Make Flymake report for ruff in source BUFFER."
+  (let (diags)
+    (while (search-forward-regexp simple-check-ruff-diag-regexp nil t)
+      (let* ((row (string-to-number (match-string 1)))
+             (col (string-to-number (match-string 2)))
+             (msg (match-string 3))
+             (type (if (string-prefix-p "invalid-syntax:" msg) :error :warning))
+             (region (flymake-diag-region buffer row col))
+             (diag (flymake-make-diagnostic buffer (car region) (cdr region) type msg)))
+        (push diag diags)))
+    (nreverse diags)))
 
 ;;; clj-kondo
 
