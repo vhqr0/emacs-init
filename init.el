@@ -785,7 +785,7 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 ;;;; flymake
 
 (require 'flymake)
-(require 'flymake-x)
+(require 'simple-check)
 
 (setq flymake-no-changes-timeout 1.0)
 ;; (setq flymake-show-diagnostics-at-end-of-line 'short)
@@ -918,7 +918,7 @@ Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
 
 (keymap-set clojure-refactor-map "," #'init-clojure-remove-comma-dwim)
 
-(add-hook 'clojure-mode-hook #'flymake-x-setup)
+(add-hook 'clojure-mode-hook #'simple-check-setup)
 
 ;;;; cider
 
