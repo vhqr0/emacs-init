@@ -1278,6 +1278,7 @@ EVENT see `input-method-function'."
  "%" #'query-replace-regexp
  "$" #'ispell-word
  "=" #'simple-format-buffer
+ "V" #'simple-check-buffer
  "+" #'delete-trailing-whitespace
  "." #'xref-find-definitions
  "?" #'xref-find-references
