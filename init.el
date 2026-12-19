@@ -649,17 +649,14 @@ With two prefix args, read the directory to search."
 (require 'magit)
 (require 'magit-extras)
 
-(defun init-magit-dwim (&optional arg)
+(defun init-magit-dwim ()
   "Switch to the status buffer of the project in another window.
-Show a new one by `magit-status-setup-buffer' if none.  With ARG, run
-`magit-project-dispatch' instead."
-  (interactive "P")
-  (if arg
-      (magit-project-dispatch)
-    (let ((default-directory (project-root (project-current t))))
-      (if-let* ((buffer (magit-get-mode-buffer 'magit-status-mode)))
-          (switch-to-buffer-other-window buffer)
-        (magit-status-setup-buffer)))))
+Show a new one by `magit-status-setup-buffer' if none."
+  (interactive)
+  (let ((default-directory (project-root (project-current t))))
+    (if-let* ((buffer (magit-get-mode-buffer 'magit-status-mode)))
+        (switch-to-buffer-other-window buffer)
+      (magit-status-setup-buffer))))
 
 (keymap-set project-prefix-map "m" #'init-magit-dwim)
 
