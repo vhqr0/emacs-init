@@ -42,7 +42,6 @@
     magit
     clojure-mode
     cider
-    edit-indirect
     pyim
     pyim-basedict
     posframe
