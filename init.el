@@ -39,8 +39,6 @@
     yasnippet
     company
     wgrep
-    git-modes
-    with-editor
     magit
     clojure-mode
     cider
@@ -642,15 +640,6 @@ With two prefix args, read the directory to search."
             (cons 'insert vim-ediff-mode-insert-override-map)))
 
 (add-hook 'ediff-mode-hook #'vim-change-mode-to-default)
-
-;;;; with editor
-
-(require 'with-editor)
-
-(shell-command-with-editor-mode 1)
-
-(add-hook 'shell-mode-hook #'with-editor-export-editor)
-(add-hook 'eshell-mode-hook #'with-editor-export-editor)
 
 ;;;; magit
 
