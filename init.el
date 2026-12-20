@@ -1103,6 +1103,10 @@ EVENT see `input-method-function'."
 (setq pyim-enable-shortcode nil)
 (setq pyim-candidates-search-buffer-p nil)
 (setq pyim-indicator-list nil)
+(setq pyim-page-length 7)
+(setq pyim-page-tooltip 'posframe)
+(setq pyim-page-posframe-min-width 35)
+(setq pyim-page-posframe-border-width 1)
 
 (setq pyim-punctuation-dict
       '(("'"  "‘"  "’")
