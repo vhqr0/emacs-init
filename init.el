@@ -44,7 +44,6 @@
     cider
     pyim
     pyim-basedict
-    posframe
     ))
 
 (when-let* ((packages (seq-remove #'package-installed-p init-packages)))
@@ -1093,7 +1092,6 @@ EVENT see `input-method-function'."
 
 ;;;; pyim
 
-(require 'posframe)
 (require 'pyim)
 (require 'pyim-basedict)
 (require 'pyim-zirjma)
@@ -1105,7 +1103,6 @@ EVENT see `input-method-function'."
 (setq pyim-enable-shortcode nil)
 (setq pyim-candidates-search-buffer-p nil)
 (setq pyim-indicator-list nil)
-(setq pyim-page-tooltip '(posframe))
 
 (setq pyim-punctuation-dict
       '(("'"  "‘"  "’")
