@@ -1129,6 +1129,8 @@ EVENT see `input-method-function'."
         (":"  "："    )
         ("\\" "、"    )))
 
+(setq-default pyim-punctuation-escape-list nil)
+
 (keymap-set pyim-mode-map "." #'pyim-page-next-page)
 (keymap-set pyim-mode-map "," #'pyim-page-previous-page)
 
